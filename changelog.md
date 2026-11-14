@@ -1,3 +1,6 @@
+# 26.3.0.5
+* Fix crash from set data processor being registered under the wrong id
+
 # 26.3.0.4
 * Added structurebuddy:set_data Structure Processor type which adds blockentity data to specified blocks
 

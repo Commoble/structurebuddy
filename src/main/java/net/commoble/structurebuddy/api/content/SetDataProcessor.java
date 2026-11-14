@@ -25,10 +25,17 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /// StructureProcessor which sets blockentity data in specified blocks
 /// Data is applied in a merge operation
-public class SetDataProcessor implements StructureProcessor
+/// @param blocks HolderSet of blocks to apply data to
+/// @param data CompoundTag of blockentity data
+/// @param probability Float between 0.0 and 1.0 inclusive, probability of applying this data
+public record SetDataProcessor(
+	HolderSet<Block> blocks,
+	CompoundTag data,
+	float probability
+	) implements StructureProcessor
 {
 	/** minecraft:worldgen/structure_processor / structurebuddy:set_data **/
-	public static final ResourceKey<MapCodec<? extends StructureProcessor>> KEY = ResourceKey.create(Registries.STRUCTURE_PROCESSOR, StructureBuddy.id("processor_list"));
+	public static final ResourceKey<MapCodec<? extends StructureProcessor>> KEY = ResourceKey.create(Registries.STRUCTURE_PROCESSOR, StructureBuddy.id("set_data"));
 	/** holder **/
 	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<ProcessorListProcessor>> HOLDER = DeferredHolder.create(KEY);
 
@@ -45,32 +52,6 @@ public class SetDataProcessor implements StructureProcessor
 			CompoundTag.CODEC.fieldOf("data").forGetter(SetDataProcessor::data),
 			Codec.FLOAT.optionalFieldOf("probability", 1F).forGetter(SetDataProcessor::probability)
 		).apply(builder, SetDataProcessor::new));
-	
-	private final HolderSet<Block> blocks;
-	private final CompoundTag data;
-	private final float probability;
-	
-	public SetDataProcessor(HolderSet<Block> blocks, CompoundTag data, float probability)
-	{
-		this.blocks = blocks;
-		this.data = data;
-		this.probability = probability;
-	}
-	
-	public HolderSet<Block> blocks()
-	{
-		return this.blocks;
-	}
-	
-	public CompoundTag data()
-	{
-		return this.data;
-	}
-	
-	public float probability()
-	{
-		return this.probability;
-	}
 	
 	@Override
 	public MapCodec<? extends StructureProcessor> codec()
@@ -101,6 +82,4 @@ public class SetDataProcessor implements StructureProcessor
 			return processedBlockInfo;
 		}
 	}
-
-	
 }
