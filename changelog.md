@@ -1,3 +1,9 @@
+# 26.3.0.4
+* Added structurebuddy:set_data Structure Processor type which adds blockentity data to specified blocks
+
+# 26.3.0.3
+* Fix FixBlockAttachedEntitiesProcessor breaking block attached entities; it now does nothing and is deprecated for removal; Mojang has fixed the relevant bug, see https://mojira.dev/MC-252934
+
 # 26.3.0.2
 * Update to MC 26.3 / Neoforge 26.3.0.76
 

@@ -14,8 +14,6 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.codec.HolderSetCodec;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EntityType;
@@ -29,14 +27,19 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * StructureProcessor for processing BlockAttachedEntities (leash knots, item frames, paintings)
- * Fixes entity nbt data so that they are correctly positioned and rotated and no errors are raised when structures are generated
+ * StructureProcessor which was for processing BlockAttachedEntities (leash knots, item frames, paintings)
+ * Previously it fixed entity nbt data so that they are correctly positioned and rotated and no errors are raised when structures are generated.
+ * @deprecated As of MC 26.3, mojang has fixed this bug, see https://mojira.dev/MC-252934
+ * This processor now does nothing and should not be used, it will be removed in a future version
  */
+@Deprecated(forRemoval=true)
 public class FixBlockAttachedEntitiesProcessor implements StructureProcessor
 {
 	/// minecraft:worldgen/structure_processor / structurebuddy:fix_block_attached_entities
+	@Deprecated(forRemoval=true)
 	public static final ResourceKey<MapCodec<? extends StructureProcessor>> KEY = ResourceKey.create(Registries.STRUCTURE_PROCESSOR, StructureBuddy.id("fix_block_attached_entities"));
 	/// holder
+	@Deprecated(forRemoval=true)
 	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<FixBlockAttachedEntitiesProcessor>> HOLDER = DeferredHolder.create(KEY);
 	
 	/// ```json
@@ -46,6 +49,7 @@ public class FixBlockAttachedEntitiesProcessor implements StructureProcessor
 	/// 	"facing_type": "item_frame" // optional, can be "item_frame" or "painting" or absent
 	/// }
 	/// ```
+	@Deprecated(forRemoval=true)
 	public static final MapCodec<FixBlockAttachedEntitiesProcessor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 			HolderSetCodec.create(Registries.ENTITY_TYPE, BuiltInRegistries.ENTITY_TYPE.holderByNameCodec(), false).fieldOf("entity_types").forGetter(FixBlockAttachedEntitiesProcessor::entityTypes),
 			FacingType.CODEC.optionalFieldOf("facing_type").forGetter(FixBlockAttachedEntitiesProcessor::facingType)
@@ -88,23 +92,7 @@ public class FixBlockAttachedEntitiesProcessor implements StructureProcessor
 	{
 		StructureEntityInfo currentInfo = entityInfo;
 		
-		CompoundTag entityNBT = currentInfo.nbt;
-		if (entityNBT
-			.getString("id")
-			.flatMap(stringId -> BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(stringId)))
-			.map(this.entityTypes::contains).orElse(false))
-		{
-			// there's two things we need to fix, the blockpos and the facing
-			// BlockAttachedEntity defines a "block_pos" field which must be set to the structure info's pos
-			entityNBT.store("block_pos", BlockPos.CODEC, currentInfo.blockPos);
-			
-			// some hanging entities have a facing property (paintings and item frames)
-			this.facingType.ifPresent(type -> {
-				entityNBT.read(type.facingProperty, type.codec).ifPresent(facing -> {
-					entityNBT.store(type.facingProperty, type.codec, placementSettings.getRotation().rotate(facing));
-				});
-			});
-		}
+		// noop, mojang has now fixed this bug
 		
 		return currentInfo;
 	}
@@ -113,7 +101,7 @@ public class FixBlockAttachedEntitiesProcessor implements StructureProcessor
 	/// 
 	/// Currently only vanilla entitytypes are supported, mods should design their entity types
 	/// such that structures can place them without needing additional help.
-	@SuppressWarnings("deprecation")
+	@Deprecated(forRemoval=true)
 	public static enum FacingType implements StringRepresentable
 	{
 		/// Facing seriallizer for {@link ItemFrame}s

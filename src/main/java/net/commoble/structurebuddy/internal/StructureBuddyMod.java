@@ -34,6 +34,7 @@ import net.commoble.structurebuddy.api.content.ItemFrameLootProcessor;
 import net.commoble.structurebuddy.api.content.NopDynamicProcessor;
 import net.commoble.structurebuddy.api.content.ProcessorListDynamicProcessor;
 import net.commoble.structurebuddy.api.content.ProcessorListProcessor;
+import net.commoble.structurebuddy.api.content.SetDataProcessor;
 import net.commoble.structurebuddy.api.content.StructureTemplateBoxElement;
 import net.commoble.structurebuddy.api.content.StructureTemplateDynamicJigsawElement;
 import net.commoble.structurebuddy.api.content.StructureTemplatePieceFiller;
@@ -99,6 +100,7 @@ public class StructureBuddyMod
 		structureProcessorTypes.register(FixBlockAttachedEntitiesProcessor.KEY.identifier().getPath(), () -> FixBlockAttachedEntitiesProcessor.CODEC);
 		structureProcessorTypes.register(ItemFrameLootProcessor.KEY.identifier().getPath(), () -> ItemFrameLootProcessor.CODEC);
 		structureProcessorTypes.register(ProcessorListProcessor.KEY.identifier().getPath(), () -> ProcessorListProcessor.CODEC);
+		structureProcessorTypes.register(SetDataProcessor.KEY.identifier().getPath(), () -> SetDataProcessor.CODEC);
 				
 		structureTypes.<StructureType<DynamicJigsawStructure>>register(
 			DynamicJigsawStructure.HOLDER.getId().getPath(),
