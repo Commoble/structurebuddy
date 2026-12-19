@@ -30,7 +30,7 @@ public enum EmptyPieceFiller implements PieceFiller
 	/** structurebuddy:piece_filler_type / structurebuddy:empty */
 	public static final ResourceKey<MapCodec<? extends PieceFiller>> KEY = ResourceKey.create(StructureBuddyRegistries.PIECE_FILLER_TYPE, StructureBuddy.id("empty"));
 	/** holder */
-	public static final DeferredHolder<MapCodec<? extends PieceFiller>, MapCodec<EmptyPieceFiller>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends PieceFiller>, MapCodec<EmptyPieceFiller>> HOLDER = DeferredHolder.createCommon(KEY);
 	/**
 	<pre>
 	{

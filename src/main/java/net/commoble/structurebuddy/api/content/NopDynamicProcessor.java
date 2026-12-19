@@ -17,7 +17,7 @@ public enum NopDynamicProcessor implements DynamicProcessor
 	/** structurebuddy:dynamic_structure_processor_type / structurebuddy:nop */
 	public static final ResourceKey<MapCodec<? extends DynamicProcessor>> KEY = ResourceKey.create(StructureBuddyRegistries.DYNAMIC_PROCESSOR_TYPE, StructureBuddy.id("nop"));
 	/** holder */
-	public static final DeferredHolder<MapCodec<? extends DynamicProcessor>, MapCodec<NopDynamicProcessor>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends DynamicProcessor>, MapCodec<NopDynamicProcessor>> HOLDER = DeferredHolder.createCommon(KEY);
 	
 	/// ```json
 	/// {

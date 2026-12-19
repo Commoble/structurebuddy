@@ -51,7 +51,7 @@ public class DynamicJigsawStructurePiece extends StructurePiece implements Jigsa
 	/** minecraft:worldgen/structure_piece / structurebuddy:dynamic_jigsaw */
 	public static final ResourceKey<StructurePieceType> KEY = ResourceKey.create(Registries.STRUCTURE_PIECE, StructureBuddy.id("dynamic_jigsaw"));
 	/** holder */
-	public static final DeferredHolder<StructurePieceType,StructurePieceType> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<StructurePieceType,StructurePieceType> HOLDER = DeferredHolder.createCommon(KEY);
 	
 	private final StructureTemplateManager structureTemplateManager;
 	private final PieceFiller pieceFiller;

@@ -38,7 +38,7 @@ public class ProcessorListProcessor implements StructureProcessor
 	/** minecraft:worldgen/structure_processor / structurebuddy:processor_list **/
 	public static final ResourceKey<MapCodec<? extends StructureProcessor>> KEY = ResourceKey.create(Registries.STRUCTURE_PROCESSOR, StructureBuddy.id("processor_list"));
 	/** holder **/
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<ProcessorListProcessor>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<ProcessorListProcessor>> HOLDER = DeferredHolder.createCommon(KEY);
 		
 	private final Holder<StructureProcessorList> processors;
 	
@@ -64,7 +64,7 @@ public class ProcessorListProcessor implements StructureProcessor
 	}
 
 	@Override
-	public @Nullable StructureBlockInfo process(
+	public @Nullable StructureBlockInfo processBlock(
 		LevelReader level,
 		BlockPos targetPosition,
 		BlockPos referencePos,
@@ -76,7 +76,7 @@ public class ProcessorListProcessor implements StructureProcessor
 		@Nullable StructureBlockInfo modified = processedBlockInfo;
 		for (var processor : this.processors.value().list())
 		{
-			modified = processor.process(level, targetPosition, referencePos, originalBlockInfo, modified, settings, template);
+			modified = processor.processBlock(level, targetPosition, referencePos, originalBlockInfo, modified, settings, template);
 			if (modified == null)
 				break;
 		}

@@ -29,7 +29,6 @@ import net.commoble.structurebuddy.api.content.EmptyDynamicJigsawElement;
 import net.commoble.structurebuddy.api.content.EmptyPieceFiller;
 import net.commoble.structurebuddy.api.content.FeatureDynamicJigsawElement;
 import net.commoble.structurebuddy.api.content.FeatureDynamicJigsawElement.FeaturePieceFiller;
-import net.commoble.structurebuddy.api.content.FixBlockAttachedEntitiesProcessor;
 import net.commoble.structurebuddy.api.content.ItemFrameLootProcessor;
 import net.commoble.structurebuddy.api.content.NopDynamicProcessor;
 import net.commoble.structurebuddy.api.content.ProcessorListDynamicProcessor;
@@ -58,6 +57,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
+import net.neoforged.neoforge.registries.RegistryBuilder;
 
 /**
  * Mod class for StructureBuddy
@@ -86,18 +87,16 @@ public class StructureBuddyMod
 		DeferredRegister<StructureType<?>> structureTypes = defreg(Registries.STRUCTURE_TYPE);
 		
 		// custom registries
-		DeferredRegister<MapCodec<? extends BoxElement>> boxElementTypes = newRegistry(StructureBuddyRegistries.BOX_ELEMENT_TYPE);
-		DeferredRegister<MapCodec<? extends DynamicJigsawElement>> dynamicJigsawElementTypes = newRegistry(StructureBuddyRegistries.DYNAMIC_JIGSAW_ELEMENT_TYPE);
-		DeferredRegister<MapCodec<? extends DynamicProcessor>> dynamicProcessorTypes = newRegistry(StructureBuddyRegistries.DYNAMIC_PROCESSOR_TYPE);
-		newRegistry(StructureBuddyRegistries.JIGSAW_DATA_TYPE);
-		DeferredRegister<MapCodec<? extends PieceFiller>> pieceFillerTypes = newRegistry(StructureBuddyRegistries.PIECE_FILLER_TYPE);
+		DeferredRegister<MapCodec<? extends BoxElement>> boxElementTypes = defreg(StructureBuddyRegistries.BOX_ELEMENT_TYPE);
+		DeferredRegister<MapCodec<? extends DynamicJigsawElement>> dynamicJigsawElementTypes = defreg(StructureBuddyRegistries.DYNAMIC_JIGSAW_ELEMENT_TYPE);
+		DeferredRegister<MapCodec<? extends DynamicProcessor>> dynamicProcessorTypes = defreg(StructureBuddyRegistries.DYNAMIC_PROCESSOR_TYPE);
+		DeferredRegister<MapCodec<? extends PieceFiller>> pieceFillerTypes = defreg(StructureBuddyRegistries.PIECE_FILLER_TYPE);
 
 		structurePieceTypes.register(DynamicJigsawStructurePiece.HOLDER.getId().getPath(),
 			() -> DynamicJigsawStructurePiece::new);
 
 		structureProcessorTypes.register(BlockStateProcessor.KEY.identifier().getPath(), () -> BlockStateProcessor.CODEC);
 		structureProcessorTypes.register(DynamicProcessorListProcessor.KEY.identifier().getPath(), () -> DynamicProcessorListProcessor.CODEC);
-		structureProcessorTypes.register(FixBlockAttachedEntitiesProcessor.KEY.identifier().getPath(), () -> FixBlockAttachedEntitiesProcessor.CODEC);
 		structureProcessorTypes.register(ItemFrameLootProcessor.KEY.identifier().getPath(), () -> ItemFrameLootProcessor.CODEC);
 		structureProcessorTypes.register(ProcessorListProcessor.KEY.identifier().getPath(), () -> ProcessorListProcessor.CODEC);
 		structureProcessorTypes.register(SetDataProcessor.KEY.identifier().getPath(), () -> SetDataProcessor.CODEC);
@@ -122,6 +121,7 @@ public class StructureBuddyMod
 		pieceFillerTypes.register(FeaturePieceFiller.HOLDER.getId().getPath(), () -> FeaturePieceFiller.CODEC);
 		pieceFillerTypes.register(StructureTemplatePieceFiller.PIECE_FILLER_HOLDER.getId().getPath(), () -> StructureTemplatePieceFiller.CODEC);
 		
+		modBus.addListener(this::onRegisterRegistries);
 		modBus.addListener(this::onRegisterDatapackRegistries);
 		
 		forgeBus.addListener(this::onServerAboutToStart);
@@ -135,14 +135,6 @@ public class StructureBuddyMod
 	private static <T, R extends DeferredRegister<T>> R defreg(Function<String, R> regFactory)
 	{
 		R register = regFactory.apply(StructureBuddy.MODID);
-		register.register(getModBus());
-		return register;
-	}
-	
-	private static <T> DeferredRegister<T> newRegistry(ResourceKey<Registry<T>> registryKey)
-	{
-		DeferredRegister<T> register = DeferredRegister.create(registryKey, StructureBuddy.MODID);
-		register.makeRegistry(builder->{});
 		register.register(getModBus());
 		return register;
 	}
@@ -171,6 +163,15 @@ public class StructureBuddyMod
 		{
 			validatePool(holder, knownGoodBoxPools, new LinkedHashSet<>(), "structurebuddy/box_pool", BoxPool::delegates);
 		}
+	}
+	
+	private void onRegisterRegistries(NewRegistryEvent event)
+	{
+		event.create(new RegistryBuilder<>(StructureBuddyRegistries.BOX_ELEMENT_TYPE));
+		event.create(new RegistryBuilder<>(StructureBuddyRegistries.DYNAMIC_JIGSAW_ELEMENT_TYPE));
+		event.create(new RegistryBuilder<>(StructureBuddyRegistries.DYNAMIC_PROCESSOR_TYPE));
+		event.create(new RegistryBuilder<>(StructureBuddyRegistries.PIECE_FILLER_TYPE));
+		event.create(new RegistryBuilder<>(StructureBuddyRegistries.JIGSAW_DATA_TYPE));
 	}
 	
 	private static <T> void validatePool(Holder<T> holder, Set<Holder<T>> knownGoodPools, SequencedSet<Holder<T>> ancestralPools, String poolTypeName, Function<T, WeightedList<HolderSet<T>>> delegateLookup)

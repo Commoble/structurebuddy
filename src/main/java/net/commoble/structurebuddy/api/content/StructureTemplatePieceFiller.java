@@ -39,7 +39,7 @@ public record StructureTemplatePieceFiller(
 	/** structurebuddy:piece_filler_type / structurebuddy:structure_template **/
 	public static final ResourceKey<MapCodec<? extends PieceFiller>> PIECE_FILLER_KEY = ResourceKey.create(StructureBuddyRegistries.PIECE_FILLER_TYPE, StructureBuddy.id("structure_template"));
 	/** holder **/
-	public static final DeferredHolder<MapCodec<? extends PieceFiller>, MapCodec<StructureTemplatePieceFiller>> PIECE_FILLER_HOLDER = DeferredHolder.create(PIECE_FILLER_KEY);
+	public static final DeferredHolder<MapCodec<? extends PieceFiller>, MapCodec<StructureTemplatePieceFiller>> PIECE_FILLER_HOLDER = DeferredHolder.createCommon(PIECE_FILLER_KEY);
 
 	/**
 	 * e.g. 
@@ -67,7 +67,7 @@ public record StructureTemplatePieceFiller(
 	@Override
 	public void fill(DynamicJigsawFillContext context)
 	{
-		StructureTemplate template = context.structureTemplateManager().getOrCreate(this.location);
+		StructureTemplate template = context.structureTemplateManager().getOrEmpty(this.location);
         StructurePlaceSettings placeSettings = new StructurePlaceSettings();
         placeSettings.setBoundingBox(context.chunkBoundingBox());
         placeSettings.setRotation(context.rotation());

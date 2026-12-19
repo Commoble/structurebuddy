@@ -1,3 +1,6 @@
+# 26.4.1.0
+* Update to MC 26.4.1
+
 # 26.3.0.5
 * Fix crash from set data processor being registered under the wrong id
 

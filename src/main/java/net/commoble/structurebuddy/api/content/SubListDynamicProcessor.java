@@ -28,7 +28,7 @@ public record SubListDynamicProcessor(Holder<List<DynamicProcessor>> processors)
 	/** structurebuddy:dynamic_structure_processor_type / structurebuddy:sublist */
 	public static final ResourceKey<MapCodec<? extends DynamicProcessor>> KEY = ResourceKey.create(StructureBuddyRegistries.DYNAMIC_PROCESSOR_TYPE, StructureBuddy.id("subpool"));
 	/** holder */
-	public static final DeferredHolder<MapCodec<? extends DynamicProcessor>, MapCodec<SubListDynamicProcessor>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends DynamicProcessor>, MapCodec<SubListDynamicProcessor>> HOLDER = DeferredHolder.createCommon(KEY);
 	
 	///```json
 	///{

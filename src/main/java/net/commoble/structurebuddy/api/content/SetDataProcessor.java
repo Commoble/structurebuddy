@@ -37,7 +37,7 @@ public record SetDataProcessor(
 	/** minecraft:worldgen/structure_processor / structurebuddy:set_data **/
 	public static final ResourceKey<MapCodec<? extends StructureProcessor>> KEY = ResourceKey.create(Registries.STRUCTURE_PROCESSOR, StructureBuddy.id("set_data"));
 	/** holder **/
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<ProcessorListProcessor>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<ProcessorListProcessor>> HOLDER = DeferredHolder.createCommon(KEY);
 
 	/// ```json
 	/// {
@@ -60,7 +60,7 @@ public record SetDataProcessor(
 	}
 
 	@Override
-	public @Nullable StructureBlockInfo process(LevelReader level, BlockPos targetPosition, BlockPos referencePos, StructureBlockInfo originalBlockInfo,
+	public @Nullable StructureBlockInfo processBlock(LevelReader level, BlockPos targetPosition, BlockPos referencePos, StructureBlockInfo originalBlockInfo,
 		StructureBlockInfo processedBlockInfo, StructurePlaceSettings settings, @Nullable StructureTemplate template)
 	{
 		BlockPos pos = processedBlockInfo.pos();

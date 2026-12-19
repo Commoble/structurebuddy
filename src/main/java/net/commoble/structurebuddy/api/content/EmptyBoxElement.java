@@ -21,7 +21,7 @@ public enum EmptyBoxElement implements BoxElement
 	/** structurebuddy:box_element_type / structurebuddy:empty */
 	public static final ResourceKey<MapCodec<? extends BoxElement>> KEY = ResourceKey.create(StructureBuddyRegistries.BOX_ELEMENT_TYPE, StructureBuddy.id("empty"));
 	/** holder */
-	public static final DeferredHolder<MapCodec<? extends BoxElement>, MapCodec<EmptyBoxElement>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends BoxElement>, MapCodec<EmptyBoxElement>> HOLDER = DeferredHolder.createCommon(KEY);
 
 	/**
 	<pre>

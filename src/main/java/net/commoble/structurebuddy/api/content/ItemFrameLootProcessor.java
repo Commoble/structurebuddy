@@ -47,7 +47,7 @@ public class ItemFrameLootProcessor implements StructureProcessor
 	/// minecraft:worldgen/structure_processor / structurebuddy:item_frame_loot
 	public static final ResourceKey<MapCodec<? extends StructureProcessor>> KEY = ResourceKey.create(Registries.STRUCTURE_PROCESSOR, StructureBuddy.id("item_frame_loot"));
 	/// holder
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<ItemFrameLootProcessor>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<ItemFrameLootProcessor>> HOLDER = DeferredHolder.createCommon(KEY);
 	
 	/// ```json
 	/// {
@@ -80,7 +80,7 @@ public class ItemFrameLootProcessor implements StructureProcessor
 	}
 	
 	@Override
-	public StructureEntityInfo processEntity(LevelReader levelReader, BlockPos seedPos, StructureEntityInfo rawEntityInfo, StructureEntityInfo entityInfo, StructurePlaceSettings placementSettings, StructureTemplate template)
+	public @Nullable StructureEntityInfo processEntity(LevelReader levelReader, BlockPos seedPos, StructureEntityInfo rawEntityInfo, StructureEntityInfo entityInfo, StructurePlaceSettings placementSettings, StructureTemplate template)
 	{
 		StructureEntityInfo currentInfo = entityInfo;
 		

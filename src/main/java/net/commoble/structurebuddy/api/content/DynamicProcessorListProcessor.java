@@ -49,7 +49,7 @@ public class DynamicProcessorListProcessor implements StructureProcessor, Jigsaw
 	/** minecraft:worldgen/structure_processor / structurebuddy:dynamic_processor_list **/
 	public static final ResourceKey<MapCodec<? extends StructureProcessor>> KEY = ResourceKey.create(Registries.STRUCTURE_PROCESSOR, StructureBuddy.id("dynamic_processor_list"));
 	/** holder **/
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<DynamicProcessorListProcessor>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<DynamicProcessorListProcessor>> HOLDER = DeferredHolder.createCommon(KEY);
 		
 	private final Holder<List<DynamicProcessor>> processors;
 	private final Map<JigsawDataType<?>, Object> jigsawData;
@@ -97,7 +97,7 @@ public class DynamicProcessorListProcessor implements StructureProcessor, Jigsaw
 	}
 
 	@Override
-	public @Nullable StructureBlockInfo process(
+	public @Nullable StructureBlockInfo processBlock(
 		LevelReader level,
 		BlockPos targetPosition,
 		BlockPos referencePos,

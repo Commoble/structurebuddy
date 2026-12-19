@@ -30,8 +30,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Holder.Reference;
-import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -59,7 +58,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * @param placingQueue PriorityQueue of potential child-facing connections yet to be evaluated
  */
 @ApiStatus.Internal
-public record OctreeJigsawPlacer(Registry<DynamicJigsawPool> jigsawPools, int maxDepth, ChunkGenerator chunkGenerator, StructureTemplateManager structureTemplateManager, List<DynamicJigsawStructurePiece> pieces, RandomSource random, PriorityQueue<OctreePieceState> placingQueue)
+public record OctreeJigsawPlacer(HolderGetter<DynamicJigsawPool> jigsawPools, int maxDepth, ChunkGenerator chunkGenerator, StructureTemplateManager structureTemplateManager, List<DynamicJigsawStructurePiece> pieces, RandomSource random, PriorityQueue<OctreePieceState> placingQueue)
 {
 	private static final Logger LOGGER = LogManager.getLogger();
 	private static final Supplier<List<JigsawConnectionToChild>> NO_AVAILABLE_CONNECTIONS = () -> List.of();
@@ -73,12 +72,12 @@ public record OctreeJigsawPlacer(Registry<DynamicJigsawPool> jigsawPools, int ma
 	@ApiStatus.Internal
 	public static Optional<Structure.GenerationStub> addPieces(Structure.GenerationContext context, DynamicJigsawStructureParams params, BlockPos chunkCornerPos)
 	{
-		RegistryAccess registries = context.registryAccess();
+		HolderGetter.Provider registries = context.registryAccess();
 		ChunkGenerator chunkGenerator = context.chunkGenerator();
 		StructureTemplateManager structureTemplateManager = context.structureTemplateManager();
 		LevelHeightAccessor heightAccessor = context.heightAccessor();
 		WorldgenRandom rand = context.random();
-		Registry<DynamicJigsawPool> templatePools = registries.lookupOrThrow(StructureBuddyRegistries.DYNAMIC_JIGSAW_POOL);
+		HolderGetter<DynamicJigsawPool> templatePools = registries.lookupOrThrow(StructureBuddyRegistries.DYNAMIC_JIGSAW_POOL);
 		Rotation rotation = Rotation.getRandom(rand);
 		var startPoolHolder = params.startPool();
 		DynamicJigsawPool startPool = startPoolHolder.value();

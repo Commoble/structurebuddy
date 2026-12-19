@@ -16,7 +16,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -61,7 +61,7 @@ public class DynamicJigsawStructure extends Structure
 	/** minecraft:worldgen/structure_type / structurebuddy:dynamic_jigsaw **/
 	public static final ResourceKey<StructureType<?>> KEY = ResourceKey.create(Registries.STRUCTURE_TYPE, StructureBuddy.id("dynamic_jigsaw"));
 	/** holder **/
-	public static final DeferredHolder<StructureType<?>,StructureType<DynamicJigsawStructure>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<StructureType<?>,StructureType<DynamicJigsawStructure>> HOLDER = DeferredHolder.createCommon(KEY);
 	
 	/**
 	 * Codec of just the params specific to this structure type
@@ -132,7 +132,7 @@ public class DynamicJigsawStructure extends Structure
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context)
 	{
 		ChunkPos chunkPos = context.chunkPos();
-		int startY = this.params.startHeight.sample(context.random(), new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()));
+		int startY = this.params.startHeight.sample(context.random(),VerticalAnchor.Context.from(context.chunkGenerator(), context.heightAccessor()));
 		BlockPos startPos = new BlockPos(chunkPos.getMinBlockX(), startY, chunkPos.getMinBlockZ());
 		return OctreeJigsawPlacer.addPieces(context, this.params, startPos);
 	}

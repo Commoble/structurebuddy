@@ -57,7 +57,7 @@ public record StructureTemplateBoxElement(
 	/** structurebuddy:dynamic_jigsaw_element_type / structurebuddy:structure_template **/
 	public static final ResourceKey<MapCodec<? extends BoxElement>> KEY = ResourceKey.create(StructureBuddyRegistries.BOX_ELEMENT_TYPE, StructureBuddy.id("structure_template"));
 	/** holder **/
-	public static final DeferredHolder<MapCodec<? extends BoxElement>, MapCodec<StructureTemplateBoxElement>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends BoxElement>, MapCodec<StructureTemplateBoxElement>> HOLDER = DeferredHolder.createCommon(KEY);
 
 	/**
 	 * e.g. 
@@ -96,7 +96,7 @@ public record StructureTemplateBoxElement(
 	public BoxResult bake(BoxBakeContext context)
 	{
 		GenerationContext generationContext = context.generationContext();
-		StructureTemplate template = generationContext.structureTemplateManager().getOrCreate(location);
+		StructureTemplate template = generationContext.structureTemplateManager().getOrEmpty(location);
 		Rotation rotation = context.rotation();
 		BoundingBox localBoundingBox = template.getBoundingBox(new StructurePlaceSettings().setRotation(rotation), BlockPos.ZERO);
 		BoundingBox parentBox = context.box();

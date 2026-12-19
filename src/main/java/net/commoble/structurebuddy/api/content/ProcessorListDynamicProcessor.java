@@ -31,7 +31,7 @@ public record ProcessorListDynamicProcessor(Holder<StructureProcessorList> proce
 	/** minecraft:worldgen/structure_processor / structurebuddy:processor_list **/
 	public static final ResourceKey<MapCodec<? extends DynamicProcessor>> KEY = ResourceKey.create(StructureBuddyRegistries.DYNAMIC_PROCESSOR_TYPE, StructureBuddy.id("processor_list"));
 	/** holder **/
-	public static final DeferredHolder<MapCodec<? extends DynamicProcessor>, MapCodec<ProcessorListDynamicProcessor>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends DynamicProcessor>, MapCodec<ProcessorListDynamicProcessor>> HOLDER = DeferredHolder.createCommon(KEY);
 	
 	public static final MapCodec<ProcessorListDynamicProcessor> CODEC = StructureProcessorType.LIST_CODEC
 		.xmap(ProcessorListDynamicProcessor::new, ProcessorListDynamicProcessor::processors)
@@ -57,7 +57,7 @@ public record ProcessorListDynamicProcessor(Holder<StructureProcessorList> proce
 		@Nullable StructureBlockInfo modified = processedBlockInfo;
 		for (var processor : this.processors.value().list())
 		{
-			modified = processor.process(level, targetPosition, referencePos, originalBlockInfo, modified, settings, template);
+			modified = processor.processBlock(level, targetPosition, referencePos, originalBlockInfo, modified, settings, template);
 			if (modified == null)
 				break;
 		}

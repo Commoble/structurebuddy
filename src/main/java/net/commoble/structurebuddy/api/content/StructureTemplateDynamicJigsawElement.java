@@ -50,7 +50,7 @@ public record StructureTemplateDynamicJigsawElement(
 	/** structurebuddy:dynamic_jigsaw_element_type / structurebuddy:structure_template **/
 	public static final ResourceKey<MapCodec<? extends DynamicJigsawElement>> ELEMENT_KEY = ResourceKey.create(StructureBuddyRegistries.DYNAMIC_JIGSAW_ELEMENT_TYPE, StructureBuddy.id("structure_template"));
 	/** holder **/
-	public static final DeferredHolder<MapCodec<? extends DynamicJigsawElement>, MapCodec<StructureTemplateDynamicJigsawElement>> HOLDER = DeferredHolder.create(ELEMENT_KEY);
+	public static final DeferredHolder<MapCodec<? extends DynamicJigsawElement>, MapCodec<StructureTemplateDynamicJigsawElement>> HOLDER = DeferredHolder.createCommon(ELEMENT_KEY);
 
 	/**
 	 * e.g. 
@@ -87,7 +87,7 @@ public record StructureTemplateDynamicJigsawElement(
 	public DynamicJigsawResult bake(DynamicJigsawBakeContext context)
 	{
 		GenerationContext generationContext = context.generationContext();
-		StructureTemplate template = generationContext.structureTemplateManager().getOrCreate(location);
+		StructureTemplate template = generationContext.structureTemplateManager().getOrEmpty(location);
 		Rotation rotation = context.rotation();
 		BoundingBox localBoundingBox = template.getBoundingBox(new StructurePlaceSettings().setRotation(rotation), BlockPos.ZERO);
 		List<JigsawBlockInfo> jigsaws = template.getJigsaws(BlockPos.ZERO, rotation); // arraylist

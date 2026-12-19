@@ -21,7 +21,7 @@ public enum EmptyDynamicJigsawElement implements DynamicJigsawElement
 	/** structurebuddy:dynamic_pool_element_type / structurebuddy:empty */
 	public static final ResourceKey<MapCodec<? extends DynamicJigsawElement>> KEY = ResourceKey.create(StructureBuddyRegistries.DYNAMIC_JIGSAW_ELEMENT_TYPE, StructureBuddy.id("empty"));
 	/** holder */
-	public static final DeferredHolder<MapCodec<? extends DynamicJigsawElement>, MapCodec<EmptyDynamicJigsawElement>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends DynamicJigsawElement>, MapCodec<EmptyDynamicJigsawElement>> HOLDER = DeferredHolder.createCommon(KEY);
 	/**
 	<pre>
 	{

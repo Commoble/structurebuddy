@@ -37,7 +37,7 @@ public class BlockStateProcessor implements StructureProcessor
 	/// minecraft:worldgen/structure_processor / structurebuddy:blockstatet
 	public static final ResourceKey<MapCodec<? extends StructureProcessor>> KEY = ResourceKey.create(Registries.STRUCTURE_PROCESSOR, StructureBuddy.id("blockstate"));
 	/// holder
-	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<BlockStateProcessor>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<BlockStateProcessor>> HOLDER = DeferredHolder.createCommon(KEY);
 	
 	/// ```json
 	/// {
@@ -119,7 +119,7 @@ public class BlockStateProcessor implements StructureProcessor
 	}
 
 	@Override
-	public @Nullable StructureBlockInfo process(
+	public @Nullable StructureBlockInfo processBlock(
 		LevelReader level,
 		BlockPos targetPosition,
 		BlockPos referencePos,

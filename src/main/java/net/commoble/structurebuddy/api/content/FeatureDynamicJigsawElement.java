@@ -44,7 +44,7 @@ public record FeatureDynamicJigsawElement(Holder<Feature> feature, Identifier ji
 	/** structurebuddy:dynamic_jigsaw_element_type / structurebuddy:feature */
 	public static final ResourceKey<MapCodec<? extends DynamicJigsawElement>> KEY = ResourceKey.create(StructureBuddyRegistries.DYNAMIC_JIGSAW_ELEMENT_TYPE, StructureBuddy.id("feature"));
 	/** holder */
-	public static final DeferredHolder<MapCodec<? extends DynamicJigsawElement>, MapCodec<FeatureDynamicJigsawElement>> HOLDER = DeferredHolder.create(KEY);
+	public static final DeferredHolder<MapCodec<? extends DynamicJigsawElement>, MapCodec<FeatureDynamicJigsawElement>> HOLDER = DeferredHolder.createCommon(KEY);
 	/** minecraft:bottom, same as what FeaturePoolElement uses */
 	public static final Identifier DEFAULT_JIGSAW_NAME = Identifier.withDefaultNamespace("bottom"); // same as FeaturePoolElement
 	
@@ -102,7 +102,7 @@ public record FeatureDynamicJigsawElement(Holder<Feature> feature, Identifier ji
 		/** structurebuddy:piece_filler_type / structurebuddy:feature */
 		public static final ResourceKey<MapCodec<? extends PieceFiller>> KEY = ResourceKey.create(StructureBuddyRegistries.PIECE_FILLER_TYPE, StructureBuddy.id("feature"));
 		/** holder */
-		public static final DeferredHolder<MapCodec<? extends PieceFiller>, MapCodec<FeaturePieceFiller>> HOLDER = DeferredHolder.create(KEY);
+		public static final DeferredHolder<MapCodec<? extends PieceFiller>, MapCodec<FeaturePieceFiller>> HOLDER = DeferredHolder.createCommon(KEY);
 		/**
 		 * e.g.
 		 <pre>
