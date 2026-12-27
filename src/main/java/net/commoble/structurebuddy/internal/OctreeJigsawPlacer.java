@@ -100,8 +100,17 @@ public record OctreeJigsawPlacer(HolderGetter<DynamicJigsawPool> jigsawPools, in
 		
 		JigsawData jigsawData = new JigsawData(new Reference2ObjectOpenHashMap<>(), new Reference2ObjectOpenHashMap<>());
 		DynamicJigsawResult results = startElement.bake(new DynamicJigsawBakeContext(context, new SubtractiveOctree.NonEmpty(BoundingBox.infinite()), null, estimatedStructureOrigin, NO_AVAILABLE_CONNECTIONS, jigsawData, rotation, params.liquidSettings()));
-		BoundingBox startBounds = results.boundingBox(chunkCornerPos);
-		List<JigsawConnectionToChild> shuffledJigsawsConnectingToChildren = results.offsetShuffledConnectionsToChildren(chunkCornerPos);
+		
+		BoundingBox initialStartBounds = results.boundingBox(chunkCornerPos);
+		int centerX = (initialStartBounds.maxX() + initialStartBounds.minX()) / 2;
+		int centerZ = (initialStartBounds.maxZ() + initialStartBounds.minZ()) / 2;
+		int startHeight = params.projectStartToHeightmap()
+			.map(heightmap -> chunkCornerPos.getY() + chunkGenerator.getFirstFreeHeight(centerX, centerZ, heightmap, heightAccessor, context.randomState()))
+			.orElse(chunkCornerPos.getY());
+		BlockPos adjustedOrigin = chunkCornerPos.above(startHeight);
+		BoundingBox startBounds = initialStartBounds.moved(0, startHeight, 0);
+		
+		List<JigsawConnectionToChild> shuffledJigsawsConnectingToChildren = results.offsetShuffledConnectionsToChildren(adjustedOrigin);
 
 		results.onSelected().accept(jigsawData, rand);
 		PieceFiller pieceFiller = results.pieceFillerFactory().apply(jigsawData);
@@ -114,12 +123,6 @@ public record OctreeJigsawPlacer(HolderGetter<DynamicJigsawPool> jigsawPools, in
 			0,
 			params.liquidSettings(),
 			jigsawData.toMap());
-		
-		int centerX = (startBounds.maxX() + startBounds.minX()) / 2;
-		int centerZ = (startBounds.maxZ() + startBounds.minZ()) / 2;
-		int startHeight = params.projectStartToHeightmap()
-			.map(heightmap -> chunkCornerPos.getY() + chunkGenerator.getFirstFreeHeight(centerX, centerZ, heightmap, heightAccessor, context.randomState()))
-			.orElse(chunkCornerPos.getY());
 		
 		DimensionPadding dimensionPadding = params.dimensionPadding();
 		if (JigsawPlacement.isStartTooCloseToWorldHeightLimits(heightAccessor, dimensionPadding, startBounds))

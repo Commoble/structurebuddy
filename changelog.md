@@ -1,3 +1,7 @@
+# 26.4.1.1
+* Fix project_start_to_heightmap not working in dynamic jigsaw structures
+* Fix structure processor entity processors being able to pass null StructureTemplates to neo APIs
+
 # 26.4.1.0
 * Update to MC 26.4.1
 

@@ -9,6 +9,22 @@
 		{
 			"structure": "structurebuddy:test",
 			"weight": 1 
+		},
+		{
+			"structure": "structurebuddy:heightmap_test",
+			"weight": 1
+		},
+		{
+			"structure": "structurebuddy:beard_thin",
+			"weight": 1 
+		},
+		{
+			"structure": "structurebuddy:beard_box",
+			"weight": 1 
+		},
+		{
+			"structure": "structurebuddy:bury",
+			"weight": 1 
 		}
 	]
 }
