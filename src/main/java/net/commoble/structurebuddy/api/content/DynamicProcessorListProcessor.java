@@ -132,7 +132,7 @@ public class DynamicProcessorListProcessor implements StructureProcessor, Jigsaw
 		return processedBlockInfoList;
 	}
 
-	@SuppressWarnings("null") // neoforge api spec is currently incorrect, processEntity can and does return null
+	// TODO make template notnull in the future
 	@Override
 	public @Nullable StructureEntityInfo processEntity(
 		LevelReader world,
@@ -143,6 +143,10 @@ public class DynamicProcessorListProcessor implements StructureProcessor, Jigsaw
 		@Nullable StructureTemplate template)
 	{
 		@Nullable StructureEntityInfo modifiedInfo = entityInfo;
+		if (template == null)
+		{
+			template = new StructureTemplate();
+		}
 		for (DynamicProcessor processor : this.processors.value())
 		{
 			modifiedInfo = processor.processEntity(world, seedPos, rawEntityInfo, modifiedInfo, placementSettings, template, this);

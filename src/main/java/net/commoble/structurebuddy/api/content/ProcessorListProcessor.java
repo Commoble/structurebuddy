@@ -99,7 +99,7 @@ public class ProcessorListProcessor implements StructureProcessor
 		return processedBlockInfoList;
 	}
 
-	@SuppressWarnings({ "null", "unused" }) // neoforge api spec is currently incorrect, processEntity can and does return null
+	// TODO make template notnull in future
 	@Override
 	public @Nullable StructureEntityInfo processEntity(
 		LevelReader world,
@@ -109,6 +109,10 @@ public class ProcessorListProcessor implements StructureProcessor
 		StructurePlaceSettings placementSettings,
 		@Nullable StructureTemplate template)
 	{
+		if (template == null)
+		{
+			template = new StructureTemplate();
+		}
 		@Nullable StructureEntityInfo modifiedInfo = entityInfo;
 		for (var processor : this.processors.value().list())
 		{

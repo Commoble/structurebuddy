@@ -81,9 +81,7 @@ public record ProcessorListDynamicProcessor(Holder<StructureProcessorList> proce
 		return processedBlockInfoList;
 	}
 
-	// neoforge api spec is wrong, StructureProcessor#processEntity can and does accept nullable StructureTemplates
-	// and can and does return nullable entity info
-	@SuppressWarnings({ "null", "unused" })
+	// TODO make template notnull in future
 	@Override
 	public @Nullable StructureEntityInfo processEntity(
 		LevelReader world,
@@ -95,6 +93,9 @@ public record ProcessorListDynamicProcessor(Holder<StructureProcessorList> proce
 		JigsawPieceDataReader jigsawData)
 	{
 		@Nullable StructureEntityInfo modified = entityInfo;
+		if (template == null) {
+			template = new StructureTemplate();
+		}
 		for (var processor : this.processors.value().list())
 		{
 			modified = processor.processEntity(world, seedPos, rawEntityInfo, modified, placementSettings, template);
