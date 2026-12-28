@@ -99,7 +99,7 @@ public record OctreeJigsawPlacer(HolderGetter<DynamicJigsawPool> jigsawPools, in
 			chunkCornerZ);
 		
 		JigsawData jigsawData = new JigsawData(new Reference2ObjectOpenHashMap<>(), new Reference2ObjectOpenHashMap<>());
-		DynamicJigsawResult results = startElement.bake(new DynamicJigsawBakeContext(context, new SubtractiveOctree.NonEmpty(BoundingBox.infinite()), null, estimatedStructureOrigin, NO_AVAILABLE_CONNECTIONS, jigsawData, rotation, params.liquidSettings()));
+		DynamicJigsawResult results = startElement.bake(new DynamicJigsawBakeContext(context, new SubtractiveOctree.NonEmpty(BoundingBox.infinite()), null, null, estimatedStructureOrigin, NO_AVAILABLE_CONNECTIONS, jigsawData, rotation, params.liquidSettings()));
 		
 		BoundingBox initialStartBounds = results.boundingBox(chunkCornerPos);
 		int centerX = (initialStartBounds.maxX() + initialStartBounds.minX()) / 2;
@@ -246,7 +246,7 @@ public record OctreeJigsawPlacer(HolderGetter<DynamicJigsawPool> jigsawPools, in
 				for (Rotation childRotation : Rotation.getShuffled(this.random))
 				{
 					JigsawData childData = parentData.fork();
-					DynamicJigsawResult childResults = childElement.bake(new DynamicJigsawBakeContext(context, permittedSpace, parentJigsaw, structureOrigin, remainingConnections, childData, childRotation, liquidSettings));
+					DynamicJigsawResult childResults = childElement.bake(new DynamicJigsawBakeContext(context, permittedSpace, parentJigsaw, parentPiece, structureOrigin, remainingConnections, childData, childRotation, liquidSettings));
 					List<JigsawConnectionToParent> localChildJigsaws = childResults.shuffledLocalConnectionsToParent();
 					for (JigsawConnectionToParent localChildJigsaw : localChildJigsaws)
 					{
