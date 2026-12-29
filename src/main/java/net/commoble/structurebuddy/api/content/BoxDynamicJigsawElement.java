@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.commoble.structurebuddy.api.BoxBakeContext;
 import net.commoble.structurebuddy.api.BoxElement;
 import net.commoble.structurebuddy.api.BoxResult;
+import net.commoble.structurebuddy.api.BoxSize;
 import net.commoble.structurebuddy.api.DynamicJigsawBakeContext;
 import net.commoble.structurebuddy.api.DynamicJigsawElement;
 import net.commoble.structurebuddy.api.DynamicJigsawResult;
@@ -16,22 +17,20 @@ import net.commoble.structurebuddy.api.StructureBuddyRegistries;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /// DynamicJigsawElement which delegates to a box element within a box of some random size
 /// @param element BoxElement to generate in the generated box
-/// @param xSize IntProvider to generate the width of the box
-/// @param ySize IntProvider to generate the height of the box
-/// @param zSize IntProvider to generate the length of the box
+/// @param xSpan BoxSize to generate the width of the box
+/// @param ySpan BoxSize to generate the height of the box
+/// @param zSpan BoxSize to generate the length of the box
 public record BoxDynamicJigsawElement(
 	Holder<BoxElement> element,
-	IntProvider xSize,
-	IntProvider ySize,
-	IntProvider zSize) implements DynamicJigsawElement
+	BoxSize xSpan,
+	BoxSize ySpan,
+	BoxSize zSpan) implements DynamicJigsawElement
 {
 	/** structurebuddy:dynamic_pool_element_type / structurebuddy:box */
 	public static final ResourceKey<MapCodec<? extends DynamicJigsawElement>> KEY = ResourceKey.create(StructureBuddyRegistries.DYNAMIC_JIGSAW_ELEMENT_TYPE, StructureBuddy.id("box"));
@@ -53,12 +52,95 @@ public record BoxDynamicJigsawElement(
 	/// 	}
 	/// }
 	/// ```
+	/// 
+	/// Or using ParentedBoxSize:
+	/// ```json
+	/// {
+	/// 	"element": {
+	/// 		// box element
+	/// 	},
+	/// 	"x_size": {
+	/// 		"inherit": "always"
+	/// 	},
+	/// 	"z_size": {
+	/// 		"inherit": "always"
+	/// 	},
+	/// 	"y_size": 5
+	/// }
+	/// ```
 	public static final MapCodec<BoxDynamicJigsawElement> CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
 			BoxElement.CODEC.fieldOf("element").forGetter(BoxDynamicJigsawElement::element),
-			IntProviders.POSITIVE_CODEC.fieldOf("x_size").forGetter(BoxDynamicJigsawElement::xSize),
-			IntProviders.POSITIVE_CODEC.fieldOf("y_size").forGetter(BoxDynamicJigsawElement::ySize),
-			IntProviders.POSITIVE_CODEC.fieldOf("z_size").forGetter(BoxDynamicJigsawElement::zSize)
+			BoxSize.CODEC.fieldOf("x_size").forGetter(BoxDynamicJigsawElement::xSpan),
+			BoxSize.CODEC.fieldOf("y_size").forGetter(BoxDynamicJigsawElement::ySpan),
+			BoxSize.CODEC.fieldOf("z_size").forGetter(BoxDynamicJigsawElement::zSpan)
 		).apply(builder, BoxDynamicJigsawElement::new));
+
+	/**
+	 * Deprecated constructor
+	 * @param element BoxElement to generate in the generated box
+	 * @param xSize width of the box
+	 * @param ySize height of the box
+	 * @param zSize length of the box
+	 * 
+	 * @deprecated Use the record constructor
+	 */
+	@Deprecated(forRemoval=true, since="26.4.1.2")
+	public BoxDynamicJigsawElement(
+		Holder<BoxElement> element,
+		IntProvider xSize,
+		IntProvider ySize,
+		IntProvider zSize)
+	{
+		this(
+			element,
+			new BoxSize.SimpleBoxSize(xSize),
+			new BoxSize.SimpleBoxSize(ySize),
+			new BoxSize.SimpleBoxSize(zSize));
+	}
+	
+	/**
+	 * {@return xsize}
+	 * @deprecated prefer xSpan
+	 */
+	@Deprecated(forRemoval=true, since="26.4.1.2")
+	public IntProvider xSize()
+	{
+		if (this.xSpan instanceof BoxSize.SimpleBoxSize simple)
+		{
+			return simple.size();
+		}
+		throw new IllegalStateException("Caller does not support BoxSize");
+	}
+
+	
+	/**
+	 * {@return ysize}
+	 * @deprecated prefer ySpan
+	 */
+	@Deprecated(forRemoval=true, since="26.4.1.2")
+	public IntProvider ySize()
+	{
+		if (this.ySpan instanceof BoxSize.SimpleBoxSize simple)
+		{
+			return simple.size();
+		}
+		throw new IllegalStateException("Caller does not support BoxSize");
+	}
+
+	
+	/**
+	 * {@return zsize}
+	 * @deprecated prefer zSpan
+	 */
+	@Deprecated(forRemoval=true, since="26.4.1.2")
+	public IntProvider zSize()
+	{
+		if (this.zSpan instanceof BoxSize.SimpleBoxSize simple)
+		{
+			return simple.size();
+		}
+		throw new IllegalStateException("Caller does not support BoxSize");
+	}
 
 	@Override
 	public MapCodec<? extends DynamicJigsawElement> codec()
@@ -69,14 +151,21 @@ public record BoxDynamicJigsawElement(
 	@Override
 	public DynamicJigsawResult bake(DynamicJigsawBakeContext context)
 	{
-		RandomSource random = context.generationContext().random();
+		int xSize = this.xSpan.getSize(context, Direction.Axis.X);
+		int ySize = this.ySpan.getSize(context, Direction.Axis.Y);
+		int zSize = this.zSpan.getSize(context, Direction.Axis.Z);
+		if (xSize < 1 || ySize < 1 || zSize < 1)
+		{
+			return DynamicJigsawResult.invalid();
+		}
 		BoundingBox box = new BoundingBox(
 			0,
 			0,
 			0,
-			this.xSize.sample(random)-1,
-			this.ySize.sample(random)-1,
-			this.zSize.sample(random)-1);
+			xSize-1,
+			ySize-1,
+			zSize-1);
+		
 		BoxResult boxResult = this.element.value().bake(new BoxBakeContext(
 			context.generationContext(),
 			box,

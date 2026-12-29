@@ -1,5 +1,15 @@
+# 25.4.1.5
+* Fix BoxDynamicJigsawElement using xSize for all three axes
+
+# 26.4.1.4
+* Fix BoxSize codec
+
+# 26.4.1.3
+* Fix BoxDynamicJigsawElement not parsing BoxSizes
+
 # 26.4.1.2
 * Include parent structure piece in DynamicJigsawBakeContext
+* BoxDynamicJigsawElement now supports inheriting axis lengths from parent piece
 
 # 26.4.1.1
 * Fix project_start_to_heightmap not working in dynamic jigsaw structures

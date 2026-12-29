@@ -7,6 +7,7 @@ import com.mojang.datafixers.util.Pair;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -200,5 +201,19 @@ public final class BoxBuddy
 	public static boolean fitsWithin(BoundingBox child, BoundingBox parent)
 	{
 		return !isLargerThan(child, parent);
+	}
+	
+	/**
+	 * {@return Span of bounding box on the given axis, inclusive (e.g. a box with min=1 and max=1 has a span of 1)}
+	 * @param box BoundingBox to get the span of
+	 * @param axis Direction Axis to get the span of
+	 */
+	public static int getSizeOnAxis(BoundingBox box, Direction.Axis axis)
+	{
+		return switch(axis) {
+			case Direction.Axis.X -> box.getXSpan();
+			case Direction.Axis.Y -> box.getYSpan();
+			case Direction.Axis.Z -> box.getZSpan();
+		};
 	}
 }
