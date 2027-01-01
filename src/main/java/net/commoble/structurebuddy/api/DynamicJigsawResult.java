@@ -3,6 +3,7 @@ package net.commoble.structurebuddy.api;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
@@ -18,6 +19,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity.JointType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
+import net.minecraft.world.level.levelgen.structure.templatesystem.CornerConstraint;
+import net.minecraft.world.level.levelgen.structure.templatesystem.GravityProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.JigsawBlockInfo;
 
 /**
@@ -31,6 +35,21 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * @param localBoundingBox BoundingBox of the structure piece.
  * Does not need to be in absolute world coordinates or any reference frame in particular,
  * will be moved to the correct location based on which jigsaw connector is chosen.
+ * @param projection If TERRAIN_MATCHING, bounding box will be
+ * adjusted to the heightmap, similar to vanilla template jigsaws.
+ * Does not affect the contents of the piece, implementors must handle that themselves
+ * via {@link GravityProcessor} or similar.
+ * Additionally, if this is TERRAIN_MATCHING, TerrainAdjustment will be disabled for the resulting piece.
+ * If this is RIGID, beardifiers will try to keep the ground level flat between structure pieces.
+ * If this is RIGID_RESET_GROUND_LEVEL (the default), groundLevelDelta will be used to set the beardifier ground level.
+ * @param cornerConstraint Optional CornerConstraint to apply to the in-world bounding box,
+ * selection of this potential piece will be rejected if the constraint exists and fails
+ * @param overrideTerrainAdaptation Optional TerrainAdjustment to use for the resulting piece;
+ * if not present, uses the TerrainAdjustment from the structure definition.
+ * If projectBoxToHeightmap is enabled, this is ignored.
+ * @param groundLevelDelta Mostly used by the beardifier, how high above local y=0 the ground should be at.
+ * Vanilla default is 1 for jigsaws and 0 for other structures.
+ * Ignored if projection is RIGID and this is not the start piece
  * @param shuffledLocalConnectionsToParent List of possible jigsaw connections pointing to parent piece.
  * Does not need to be in absolute world coordinates,
  * but must be in the same reference frame relative to localBoundingBox.
@@ -50,6 +69,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 public record DynamicJigsawResult(
 	Function<JigsawDataReader, PieceFiller> pieceFillerFactory,
 	BoundingBox localBoundingBox,
+	ExtendedProjection projection,
+	Optional<CornerConstraint> cornerConstraint,
+	Optional<TerrainAdjustment> overrideTerrainAdaptation,
+	int groundLevelDelta,
 	List<JigsawConnectionToParent> shuffledLocalConnectionsToParent,
 	List<JigsawConnectionToChild> shuffledLocalConnectionsToChildren,
 	BiConsumer<JigsawDataAccess, RandomSource> onSelected)
@@ -57,14 +80,123 @@ public record DynamicJigsawResult(
 	/// BiConsumer for onSelected which does nothing
 	public static final BiConsumer<JigsawDataAccess, RandomSource> NOOP_ON_SELECTED = (_,_) -> {};
 	
+
+	/**
+	 * Result of baking a dynamic jigsaw element.
+	 * If any connections to parent are compatible with the parent jigsaw being processed,
+	 * the baking jigsaw piece will be placed into the structure and further processing will be attempted
+	 * on this piece's children, if any
+	 * @param pieceFillerFactory Function returning a PieceFiller which will be serialized in the StructurePiece in region files,
+	 * and used later to fill the piece when overlapping chunks generate.
+	 * The supplier will be run after the jigsaw piece being baked is selected for placement and it has run any jigsaw data updates.
+	 * @param localBoundingBox BoundingBox of the structure piece.
+	 * Does not need to be in absolute world coordinates or any reference frame in particular,
+	 * will be moved to the correct location based on which jigsaw connector is chosen.
+	 * @param shuffledLocalConnectionsToParent List of possible jigsaw connections pointing to parent piece.
+	 * Does not need to be in absolute world coordinates,
+	 * but must be in the same reference frame relative to localBoundingBox.
+	 * Must also be contained within localBoundingBox,
+	 * otherwise otherwise-valid connections may be unexpectedly rejected.
+	 * due to optimization assumptions.
+	 * @param shuffledLocalConnectionsToChildren List of possible jigsaw connections pointing to child pieces.
+	 * Does not need to be in absolute world coordinates,
+	 * but must be in the same reference frame relative to localBoundingBox.
+	 * Must also be contained within localBoundingBox,
+	 * otherwise otherwise-valid connections may be unexpectedly rejected.
+	 * A connection to child can be in the same position as a connection to parent,
+	 * if connection to parent becomes used then connection to child at that pos will just be ignored.
+	 * @param onSelected Consumer to apply modifications to shared jigsaw piece data,
+	 * which will run if these results are selected to add a piece to the structure.
+	 * 
+	 * @deprecated Use the full record constructor
+	 */
+	@Deprecated(forRemoval=true, since="26.4.1.6")
+	public DynamicJigsawResult(
+		Function<JigsawDataReader, PieceFiller> pieceFillerFactory,
+		BoundingBox localBoundingBox,
+		List<JigsawConnectionToParent> shuffledLocalConnectionsToParent,
+		List<JigsawConnectionToChild> shuffledLocalConnectionsToChildren,
+		BiConsumer<JigsawDataAccess, RandomSource> onSelected)
+	{
+		this(pieceFillerFactory,
+			localBoundingBox,
+			ExtendedProjection.RIGID_RESET_GROUND_LEVEL,
+			Optional.empty(),
+			Optional.empty(),
+			0,
+			shuffledLocalConnectionsToParent,
+			shuffledLocalConnectionsToChildren,
+			onSelected);
+	}
+	
 	/** {@return Empty DynamicJigsawResult indicating no piece can be created or connected} **/
 	public static DynamicJigsawResult invalid()
 	{
-		return new DynamicJigsawResult(EmptyPieceFiller::empty, BoundingBox.infinite(), List.of(), List.of(), NOOP_ON_SELECTED);
+		return new DynamicJigsawResult(
+			EmptyPieceFiller::empty,
+			BoundingBox.infinite(),
+			ExtendedProjection.RIGID_RESET_GROUND_LEVEL,
+			Optional.empty(),
+			Optional.empty(),
+			0,
+			List.of(),
+			List.of(),
+			NOOP_ON_SELECTED);
 	}
 
 	/** minecraft:empty as a child jigsaw name indicates it should not be a child, and as a target jigsaw name of a parent indicates it should not be a parent */
 	public static final Identifier EMPTY_NAME = Identifier.withDefaultNamespace("empty");
+
+	/**
+	 * {@return DynamicJigsawResult with parent but no children}
+	 * @param pieceFillerFactory Function returning a PieceFiller which will be serialized in the StructurePiece in region files,
+	 * and used later to fill the piece when overlapping chunks generate.
+	 * The supplier will be run after the jigsaw piece being baked is selected for placement and it has run any jigsaw data updates.
+	 * @param localBoundingBox BoundingBox of the structure piece.
+	 * Does not need to be in absolute world coordinates or any reference frame in particular,
+	 * will be moved to the correct location based on which jigsaw connector is chosen.
+	 * @param projection If TERRAIN_MATCHING, bounding box will adjusted to the heightmap,
+	 * similar to vanilla template jigsaws.
+	 * Does not affect the contents of the piece, implementors must handle that themselves
+	 * via {@link GravityProcessor} or similar.
+	 * Additionally, if this is TERRAIN_MATCHING, TerrainAdjustment will be disabled for the resulting piece.
+	 * @param cornerConstraint Optional CornerConstraint to apply to the in-world bounding box,
+	 * selection of this potential piece will be rejected if the constraint exists and fails
+	 * @param overrideTerrainAdaptation Optional TerrainAdjustment to use for the resulting piece;
+	 * if not present, uses the TerrainAdjustment from the structure definition.
+	 * If projectBoxToHeightmap is enabled, this is ignored.
+	 * @param groundLevelDelta Mostly used by the beardifier, how high above local y=0 the ground should be at.
+	 * Vanilla default is 1 for jigsaws and 0 for other structures
+	 * @param shuffledLocalConnectionsToParent List of possible jigsaw connections pointing to parent piece.
+	 * Does not need to be in absolute world coordinates,
+	 * but must be in the same reference frame relative to localBoundingBox.
+	 * Must also be contained within localBoundingBox,
+	 * otherwise otherwise-valid connections may be unexpectedly rejected.
+	 * due to optimization assumptions.
+	 * @param onSelected Consumer to apply modifications to shared jigsaw piece data,
+	 * which will run if these results are selected to add a piece to the structure.
+	 */
+	public static DynamicJigsawResult withParents(
+		Function<JigsawDataReader, PieceFiller> pieceFillerFactory,
+		BoundingBox localBoundingBox,
+		ExtendedProjection projection,
+		Optional<CornerConstraint> cornerConstraint,
+		Optional<TerrainAdjustment> overrideTerrainAdaptation,
+		int groundLevelDelta,
+		List<JigsawConnectionToParent> shuffledLocalConnectionsToParent,
+		BiConsumer<JigsawDataAccess, RandomSource> onSelected)
+	{
+		return new DynamicJigsawResult(
+			pieceFillerFactory,
+			localBoundingBox,
+			projection,
+			cornerConstraint,
+			overrideTerrainAdaptation,
+			groundLevelDelta,
+			shuffledLocalConnectionsToParent,
+			List.of(),
+			onSelected);
+	}
 	
 	/**
 	 * {@return DynamicJigsawResult with parent but no children}
@@ -80,10 +212,22 @@ public record DynamicJigsawResult(
 	 * Must also be contained within localBoundingBox,
 	 * otherwise otherwise-valid connections may be unexpectedly rejected.
 	 * due to optimization assumptions.
+	 * 
+	 * @deprecated Use the method with full args
 	 */
+	@Deprecated(forRemoval=true, since="26.4.1.6")
 	public static DynamicJigsawResult withParents(Function<JigsawDataReader, PieceFiller> pieceFillerFactory, BoundingBox localBoundingBox, List<JigsawConnectionToParent> shuffledLocalConnectionsToParent)
 	{
-		return withParents(pieceFillerFactory, localBoundingBox, shuffledLocalConnectionsToParent, NOOP_ON_SELECTED);
+		return new DynamicJigsawResult(
+			pieceFillerFactory,
+			localBoundingBox,
+			ExtendedProjection.RIGID_RESET_GROUND_LEVEL,
+			Optional.empty(),
+			Optional.empty(),
+			0,
+			shuffledLocalConnectionsToParent,
+			List.of(),
+			NOOP_ON_SELECTED);
 	}
 	
 	/**
@@ -102,10 +246,22 @@ public record DynamicJigsawResult(
 	 * due to optimization assumptions.
 	 * @param onSelected Consumer to apply modifications to shared jigsaw piece data,
 	 * which will run if these results are selected to add a piece to the structure.
+	 * 
+	 * @deprecated Use the method with full args
 	 */
+	@Deprecated
 	public static DynamicJigsawResult withParents(Function<JigsawDataReader, PieceFiller> pieceFillerFactory, BoundingBox localBoundingBox, List<JigsawConnectionToParent> shuffledLocalConnectionsToParent, BiConsumer<JigsawDataAccess, RandomSource> onSelected)
 	{
-		return new DynamicJigsawResult(pieceFillerFactory, localBoundingBox, shuffledLocalConnectionsToParent, List.of(), onSelected);
+		return new DynamicJigsawResult(
+			pieceFillerFactory,
+			localBoundingBox,
+			ExtendedProjection.RIGID_RESET_GROUND_LEVEL,
+			Optional.empty(),
+			Optional.empty(),
+			0,
+			shuffledLocalConnectionsToParent,
+			List.of(),
+			onSelected);
 	}
 	
 	/**
@@ -123,10 +279,69 @@ public record DynamicJigsawResult(
 	 * otherwise otherwise-valid connections may be unexpectedly rejected.
 	 * A connection to child can be in the same position as a connection to parent,
 	 * if connection to parent becomes used then connection to child at that pos will just be ignored.
+	 * 
+	 * @deprecated Use the function with full args
 	 */
+	@Deprecated(forRemoval=true, since="26.4.1.6")
 	public static DynamicJigsawResult withChildren(Function<JigsawDataReader, PieceFiller> pieceFillerFactory, BoundingBox localBoundingBox, List<JigsawConnectionToChild> shuffledLocalConnectionsToChildren)
 	{
-		return withChildren(pieceFillerFactory, localBoundingBox, shuffledLocalConnectionsToChildren, NOOP_ON_SELECTED);
+		return withChildren(
+			pieceFillerFactory,
+			localBoundingBox,
+			ExtendedProjection.RIGID_RESET_GROUND_LEVEL,
+			Optional.empty(),
+			Optional.empty(),
+			0,
+			shuffledLocalConnectionsToChildren);
+	}
+	
+	/**
+	 * {@return DynamicJigsawResult with children but no parent (only valid for start pieces)}
+	 * @param pieceFillerFactory Function returning a PieceFiller which will be serialized in the StructurePiece in region files,
+	 * and used later to fill the piece when overlapping chunks generate.
+	 * The supplier will be run after the jigsaw piece being baked is selected for placement and it has run any jigsaw data updates.
+	 * @param localBoundingBox BoundingBox of the structure piece.
+	 * Does not need to be in absolute world coordinates or any reference frame in particular,
+	 * will be moved to the correct location based on which jigsaw connector is chosen.
+	 * @param projection If TERRAIN_MATCHING, bounding box will be adjusted to the heightmap,
+	 * similar to vanilla template jigsaws.
+	 * Does not affect the contents of the piece, implementors must handle that themselves
+	 * via {@link GravityProcessor} or similar.
+	 * Additionally, if this is TERRAIN_MATCHING, TerrainAdjustment will be disabled for the resulting piece.
+	 * @param cornerConstraint Optional CornerConstraint to apply to the in-world bounding box,
+	 * selection of this potential piece will be rejected if the constraint exists and fails
+	 * @param overrideTerrainAdaptation Optional TerrainAdjustment to use for the resulting piece;
+	 * if not present, uses the TerrainAdjustment from the structure definition.
+	 * If projectBoxToHeightmap is enabled, this is ignored.
+	 * @param groundLevelDelta Mostly used by the beardifier, how high above local y=0 the ground should be at.
+	 * Vanilla default is 1 for jigsaws and 0 for other structures
+	 * @param shuffledLocalConnectionsToChildren List of possible jigsaw connections pointing to child pieces.
+	 * Does not need to be in absolute world coordinates,
+	 * but must be in the same reference frame relative to localBoundingBox.
+	 * Must also be contained within localBoundingBox,
+	 * otherwise otherwise-valid connections may be unexpectedly rejected.
+	 * A connection to child can be in the same position as a connection to parent,
+	 * if connection to parent becomes used then connection to child at that pos will just be ignored.
+	 */
+	public static DynamicJigsawResult withChildren(
+		Function<JigsawDataReader, PieceFiller> pieceFillerFactory,
+		BoundingBox localBoundingBox,
+		ExtendedProjection projection,
+		Optional<CornerConstraint> cornerConstraint,
+		Optional<TerrainAdjustment> overrideTerrainAdaptation,
+		int groundLevelDelta,
+		List<JigsawConnectionToChild> shuffledLocalConnectionsToChildren)
+	{
+		return new DynamicJigsawResult(
+			pieceFillerFactory,
+			localBoundingBox,
+			projection,
+			cornerConstraint,
+			overrideTerrainAdaptation,
+			groundLevelDelta,
+			List.of(),
+			shuffledLocalConnectionsToChildren,
+			NOOP_ON_SELECTED);
 	}
 	
 	/**
@@ -146,10 +361,26 @@ public record DynamicJigsawResult(
 	 * if connection to parent becomes used then connection to child at that pos will just be ignored.
 	 * @param onSelected Consumer to apply modifications to shared jigsaw piece data,
 	 * which will run if these results are selected to add a piece to the structure.
+	 * 
+	 * @deprecated Use the function with full arguments
 	 */
-	public static DynamicJigsawResult withChildren(Function<JigsawDataReader, PieceFiller> pieceFillerFactory, BoundingBox localBoundingBox, List<JigsawConnectionToChild> shuffledLocalConnectionsToChildren, BiConsumer<JigsawDataAccess, RandomSource> onSelected)
+	@Deprecated(forRemoval=true, since="26.4.1.6")
+	public static DynamicJigsawResult withChildren(
+		Function<JigsawDataReader, PieceFiller> pieceFillerFactory,
+		BoundingBox localBoundingBox,
+		List<JigsawConnectionToChild> shuffledLocalConnectionsToChildren,
+		BiConsumer<JigsawDataAccess, RandomSource> onSelected)
 	{
-		return new DynamicJigsawResult(pieceFillerFactory, localBoundingBox, List.of(), shuffledLocalConnectionsToChildren, onSelected);
+		return new DynamicJigsawResult(
+			pieceFillerFactory,
+			localBoundingBox,
+			ExtendedProjection.RIGID_RESET_GROUND_LEVEL,
+			Optional.empty(),
+			Optional.empty(),
+			0,
+			List.of(),
+			shuffledLocalConnectionsToChildren,
+			onSelected);
 	}
 	
 	/**
@@ -174,10 +405,82 @@ public record DynamicJigsawResult(
 	 * A connection to child can be in the same position as a connection to parent,
 	 * if connection to parent becomes used then connection to child at that pos will just be ignored.
 	 * @return DynamicJigsawResult
+	 * 
+	 * @deprecated Use the method with full arguments
 	 */
+	@Deprecated(forRemoval=true, since="26.4.1.6")
 	public static DynamicJigsawResult withParentsAndChildren(Function<JigsawDataReader, PieceFiller> pieceFillerFactory, BoundingBox localBoundingBox, List<JigsawConnectionToParent> shuffledLocalConnectionsToParent, List<JigsawConnectionToChild> shuffledLocalConnectionsToChildren)
 	{
-		return withParentsAndChildren(pieceFillerFactory, localBoundingBox, shuffledLocalConnectionsToParent, shuffledLocalConnectionsToChildren, NOOP_ON_SELECTED);
+		return new DynamicJigsawResult(
+			pieceFillerFactory,
+			localBoundingBox,
+			ExtendedProjection.RIGID_RESET_GROUND_LEVEL,
+			Optional.empty(),
+			Optional.empty(),
+			0,
+			shuffledLocalConnectionsToParent,
+			shuffledLocalConnectionsToChildren,
+			NOOP_ON_SELECTED);
+	}
+	
+	/**
+	 * Just runs the normal constructor, but the name helps remember which order the connection list params are
+	 * @param pieceFillerFactory Function returning a PieceFiller which will be serialized in the StructurePiece in region files,
+	 * and used later to fill the piece when overlapping chunks generate.
+	 * The supplier will be run after the jigsaw piece being baked is selected for placement and it has run any jigsaw data updates.
+	 * @param localBoundingBox BoundingBox of the structure piece.
+	 * Does not need to be in absolute world coordinates or any reference frame in particular,
+	 * will be moved to the correct location based on which jigsaw connector is chosen.
+	 * @param projection If TERRAIN_MATCHING, bounding box will be adjusted to the heightmap,
+	 * similar to vanilla template jigsaws.
+	 * Does not affect the contents of the piece, implementors must handle that themselves
+	 * via {@link GravityProcessor} or similar.
+	 * Additionally, if this is TERRAIN_MATCHING, TerrainAdjustment will be disabled for the resulting piece.
+	 * @param cornerConstraint Optional CornerConstraint to apply to the in-world bounding box,
+	 * selection of this potential piece will be rejected if the constraint exists and fails
+	 * @param overrideTerrainAdaptation Optional TerrainAdjustment to use for the resulting piece;
+	 * if not present, uses the TerrainAdjustment from the structure definition.
+	 * If projectBoxToHeightmap is enabled, this is ignored.
+	 * @param groundLevelDelta Mostly used by the beardifier, how high above local y=0 the ground should be at.
+	 * Vanilla default is 1 for jigsaws and 0 for other structures
+	 * @param shuffledLocalConnectionsToParent List of possible jigsaw connections pointing to parent piece.
+	 * Does not need to be in absolute world coordinates,
+	 * but must be in the same reference frame relative to localBoundingBox.
+	 * Must also be contained within localBoundingBox,
+	 * otherwise otherwise-valid connections may be unexpectedly rejected.
+	 * due to optimization assumptions.
+	 * @param shuffledLocalConnectionsToChildren List of possible jigsaw connections pointing to child pieces.
+	 * Does not need to be in absolute world coordinates,
+	 * but must be in the same reference frame relative to localBoundingBox.
+	 * Must also be contained within localBoundingBox,
+	 * otherwise otherwise-valid connections may be unexpectedly rejected.
+	 * A connection to child can be in the same position as a connection to parent,
+	 * if connection to parent becomes used then connection to child at that pos will just be ignored.
+	 * @param onSelected Consumer to apply modifications to shared jigsaw piece data,
+	 * which will run if these results are selected to add a piece to the structure.
+	 * @return DynamicJigsawResult
+	 */
+	public static DynamicJigsawResult withParentsAndChildren(
+		Function<JigsawDataReader, PieceFiller> pieceFillerFactory,
+		BoundingBox localBoundingBox,
+		ExtendedProjection projection,
+		Optional<CornerConstraint> cornerConstraint,
+		Optional<TerrainAdjustment> overrideTerrainAdaptation,
+		int groundLevelDelta,
+		List<JigsawConnectionToParent> shuffledLocalConnectionsToParent,
+		List<JigsawConnectionToChild> shuffledLocalConnectionsToChildren,
+		BiConsumer<JigsawDataAccess, RandomSource> onSelected)
+	{
+		return new DynamicJigsawResult(
+			pieceFillerFactory,
+			localBoundingBox,
+			projection,
+			cornerConstraint,
+			overrideTerrainAdaptation,
+			groundLevelDelta,
+			shuffledLocalConnectionsToParent,
+			shuffledLocalConnectionsToChildren,
+			onSelected);
 	}
 	
 	/**
@@ -204,10 +507,22 @@ public record DynamicJigsawResult(
 	 * @param onSelected Consumer to apply modifications to shared jigsaw piece data,
 	 * which will run if these results are selected to add a piece to the structure.
 	 * @return DynamicJigsawResult
+	 * 
+	 * @deprecated Use the method with full args
 	 */
+	@Deprecated(forRemoval=true, since="26.4.1.6")
 	public static DynamicJigsawResult withParentsAndChildren(Function<JigsawDataReader, PieceFiller> pieceFillerFactory, BoundingBox localBoundingBox, List<JigsawConnectionToParent> shuffledLocalConnectionsToParent, List<JigsawConnectionToChild> shuffledLocalConnectionsToChildren, BiConsumer<JigsawDataAccess, RandomSource> onSelected)
 	{
-		return new DynamicJigsawResult(pieceFillerFactory, localBoundingBox, shuffledLocalConnectionsToParent, shuffledLocalConnectionsToChildren, onSelected);
+		return new DynamicJigsawResult(
+			pieceFillerFactory,
+			localBoundingBox,
+			ExtendedProjection.RIGID_RESET_GROUND_LEVEL,
+			Optional.empty(),
+			Optional.empty(),
+			0,
+			shuffledLocalConnectionsToParent,
+			shuffledLocalConnectionsToChildren,
+			onSelected);
 	}
 	
 	/**
@@ -231,6 +546,17 @@ public record DynamicJigsawResult(
 			results.add(localJigsaw.moved(offset));
 		}
 		return results;
+	}
+	
+	/**
+	 * {@return final TerrainAdjustment to use for the piece}
+	 * @param defaultTerrainAdjustment TerrainAdjustment from the structure definition
+	 */
+	public TerrainAdjustment getTerrainAdaptation(TerrainAdjustment defaultTerrainAdjustment)
+	{
+		return this.projection == ExtendedProjection.TERRAIN_MATCHING
+			? TerrainAdjustment.NONE
+			: this.overrideTerrainAdaptation.orElse(defaultTerrainAdjustment);
 	}
 	
 	/**

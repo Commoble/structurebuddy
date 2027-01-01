@@ -1,0 +1,19 @@
+{
+	"fallback": "structurebuddy:empty",
+	"elements": [
+		{
+			"data": {
+				"type": "structurebuddy:structure_template",
+				"projection": "terrain_matching",
+				"ground_level_delta": 1,
+				"location": "structurebuddy:test_start",
+				"jigsaw_overrides": {
+					"structurebuddy:joint": {
+						"target_pool": "structurebuddy:terrain_matching_test"
+					}
+				}
+			},
+			"weight": 1
+		}
+	]
+}

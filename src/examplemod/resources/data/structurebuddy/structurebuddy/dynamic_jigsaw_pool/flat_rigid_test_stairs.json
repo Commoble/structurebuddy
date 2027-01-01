@@ -1,0 +1,61 @@
+{
+	"elements": [
+		{
+			"data": {
+				"type": "structurebuddy:structure_template",
+				"override_terrain_adaptation": "none",
+				"projection": "rigid",
+				"location": "structurebuddy:stairs3",
+				"jigsaw_overrides": {
+					"empty": {
+						"name": "empty",
+						"target_pool": "structurebuddy:flat_rigid_test",
+						"target_name": "structurebuddy:joint"
+					}
+				}
+			},
+			"weight": 1
+		},
+		{
+			"data": {
+				"type": "structurebuddy:structure_template",
+				"override_terrain_adaptation": "none",
+				"projection": "rigid",
+				"location": "structurebuddy:stairs5",
+				"jigsaw_overrides": {
+					"empty": {
+						"name": "empty",
+						"target_pool": "structurebuddy:flat_rigid_test",
+						"target_name": "structurebuddy:joint"
+					}
+				}
+			},
+			"weight": 1
+		},
+		{
+			"data": {
+				"type": "structurebuddy:structure_template",
+				"override_terrain_adaptation": "none",
+				"projection": "rigid",
+				"location": "structurebuddy:stairs7",
+				"jigsaw_overrides": {
+					"empty": {
+						"name": "empty",
+						"target_pool": "structurebuddy:flat_rigid_test",
+						"target_name": "structurebuddy:joint"
+					}
+				}
+			},
+			"weight": 1
+		},
+		{
+			"data": {
+				"type": "structurebuddy:feature",
+				"feature": "birch",
+				"projection": "rigid",
+				"jigsaw_name": "structurebuddy:joint"
+			},
+			"weight": 1
+		}
+	]
+}

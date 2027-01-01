@@ -16,6 +16,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.Projection;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
@@ -28,11 +29,13 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * @param location Identifier of structure template
  * @param processors Optional List of processors to apply to structure template while placing blocks into world
  * @param overrideLiquidSettings Optional LiquidSettings to override for this jigsaw piece instead of using the root Structure liquid settings
+ * @param projection Projection for the structure template
  */
 public record StructureTemplatePieceFiller(
 	Identifier location,
 	Optional<Holder<List<DynamicProcessor>>> processors,
-	Optional<LiquidSettings> overrideLiquidSettings
+	Optional<LiquidSettings> overrideLiquidSettings,
+	Projection projection
 	) implements PieceFiller
 {
 
@@ -55,8 +58,26 @@ public record StructureTemplatePieceFiller(
 	public static final MapCodec<StructureTemplatePieceFiller> CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
 			Identifier.CODEC.fieldOf("location").forGetter(StructureTemplatePieceFiller::location),
 			DynamicProcessor.LIST_HOLDER_CODEC.optionalFieldOf("processors").forGetter(StructureTemplatePieceFiller::processors),
-			LiquidSettings.CODEC.optionalFieldOf("override_liquid_settings").forGetter(StructureTemplatePieceFiller::overrideLiquidSettings)
+			LiquidSettings.CODEC.optionalFieldOf("override_liquid_settings").forGetter(StructureTemplatePieceFiller::overrideLiquidSettings),
+			Projection.CODEC.optionalFieldOf("projection", Projection.RIGID).forGetter(StructureTemplatePieceFiller::projection)
 		).apply(builder, StructureTemplatePieceFiller::new));
+	/**
+	 * Legacy constructor
+	 * @param location Identifier of structure template
+	 * @param processors Optional List of processors to apply to structure template while placing blocks into world
+	 * @param overrideLiquidSettings Optional LiquidSettings to override for this jigsaw piece instead of using the root Structure liquid settings
+	 * 
+	 * @deprecated Use the record constructor
+	 */
+	@Deprecated(forRemoval=true, since="26.4.1.2")
+	public StructureTemplatePieceFiller(
+		Identifier location,
+		Optional<Holder<List<DynamicProcessor>>> processors,
+		Optional<LiquidSettings> overrideLiquidSettings
+		)
+	{
+		this(location, processors, overrideLiquidSettings, Projection.RIGID);
+	}
 
 	@Override
 	public MapCodec<? extends PieceFiller> codec()
@@ -77,8 +98,13 @@ public record StructureTemplatePieceFiller(
         placeSettings.setFinalizeEntities(true);
         placeSettings.setLiquidSettings(this.overrideLiquidSettings().orElse(context.liquidSettings()));
         // we don't need to retain jigsaws because vanilla jigsaw blocks can't generate our stuff anyway
-        placeSettings.addProcessor(JigsawReplacementProcessor.INSTANCE);
+        placeSettings.addProcessor(JigsawReplacementProcessor.INSTANCE);        
         this.processors.ifPresent(processors -> placeSettings.addProcessor(new DynamicProcessorListProcessor(processors, context.jigsawData().toMap())));
+        if (this.projection == Projection.TERRAIN_MATCHING)
+        {
+        	Projection.TERRAIN_MATCHING.getProcessors().forEach(placeSettings::addProcessor);
+        }
+        
         BoundingBox pieceBounds = context.pieceBoundingBox();
         BlockPos piecePos = new BlockPos(pieceBounds.minX(), pieceBounds.minY(), pieceBounds.minZ());
         // again, the rotation causes the placement box to be not quite where we want it to be

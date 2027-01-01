@@ -7,8 +7,8 @@
 	},
 	"structures": [
 		{
-			"structure": "structurebuddy:test",
-			"weight": 1 
+			"structure": "structurebuddy:corner_constraint_test",
+			"weight": 1
 		},
 		{
 			"structure": "structurebuddy:heightmap_test",

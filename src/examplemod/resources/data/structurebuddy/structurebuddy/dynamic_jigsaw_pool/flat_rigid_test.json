@@ -1,0 +1,22 @@
+{
+	"fallback": "structurebuddy:empty",
+	"delegates": [
+		{
+			"weight": 1,
+			"data": "structurebuddy:flat_rigid_test_stairs"
+		}
+	],
+	"elements": [
+		{
+			"data": {
+				"type": "structurebuddy:test",
+				"projection": "rigid",
+				"blocks": "#wool",
+				"jigsaw_name": "structurebuddy:joint",
+				"target_pool": "structurebuddy:flat_rigid_test",
+				"target_jigsaw_name": "structurebuddy:joint"
+			},
+			"weight": 5
+		}
+	]
+}

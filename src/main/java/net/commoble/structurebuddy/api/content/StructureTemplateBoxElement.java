@@ -32,6 +32,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure.GenerationContext;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.Projection;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -145,7 +146,11 @@ public record StructureTemplateBoxElement(
 				connection.target()));
 		}
 		
-		PieceFiller pieceFiller = new StructureTemplatePieceFiller(this.location, this.processors, this.overrideLiquidSettings);
+		PieceFiller pieceFiller = new StructureTemplatePieceFiller(
+			this.location,
+			this.processors,
+			this.overrideLiquidSettings,
+			Projection.RIGID);
 		return new BoxResult(data -> pieceFiller, finalBox, finalConnectionsToParent, finalConnectionsToChild, DynamicJigsawResult.NOOP_ON_SELECTED);
 	}
 }

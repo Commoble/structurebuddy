@@ -2,6 +2,7 @@ package net.commoble.structurebuddy.examplemod;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -10,6 +11,7 @@ import net.commoble.structurebuddy.api.DynamicJigsawBakeContext;
 import net.commoble.structurebuddy.api.DynamicJigsawElement;
 import net.commoble.structurebuddy.api.DynamicJigsawPool;
 import net.commoble.structurebuddy.api.DynamicJigsawResult;
+import net.commoble.structurebuddy.api.ExtendedProjection;
 import net.commoble.structurebuddy.api.JigsawConnectionToChild;
 import net.commoble.structurebuddy.api.JigsawConnectionToParent;
 import net.commoble.structurebuddy.api.PieceFiller;
@@ -35,7 +37,8 @@ public record TestDynamicJigsawElement(
 		HolderSet<Block> blocks,
 		Identifier jigsawName,
 		ResourceKey<DynamicJigsawPool> targetPool,
-		Identifier targetJigsawName
+		Identifier targetJigsawName,
+		ExtendedProjection projection
 	) implements DynamicJigsawElement
 {
 
@@ -44,7 +47,8 @@ public record TestDynamicJigsawElement(
 			HolderSetCodec.create(Registries.BLOCK, BuiltInRegistries.BLOCK.holderByNameCodec(), false).fieldOf("blocks").forGetter(TestDynamicJigsawElement::blocks),
 			Identifier.CODEC.fieldOf("jigsaw_name").forGetter(TestDynamicJigsawElement::jigsawName),
 			ResourceKey.codec(StructureBuddyRegistries.DYNAMIC_JIGSAW_POOL).fieldOf("target_pool").forGetter(TestDynamicJigsawElement::targetPool),
-			Identifier.CODEC.fieldOf("target_jigsaw_name").forGetter(TestDynamicJigsawElement::targetJigsawName)
+			Identifier.CODEC.fieldOf("target_jigsaw_name").forGetter(TestDynamicJigsawElement::targetJigsawName),
+			ExtendedProjection.CODEC.optionalFieldOf("projection", ExtendedProjection.RIGID_RESET_GROUND_LEVEL).forGetter(TestDynamicJigsawElement::projection)
 		).apply(builder, TestDynamicJigsawElement::new));
 		
 	@Override
@@ -101,7 +105,16 @@ public record TestDynamicJigsawElement(
 		}
 			
 		
-		return DynamicJigsawResult.withParentsAndChildren(data -> pieceFiller, box, connectionsToParent, connectionsToChildren);
+		return DynamicJigsawResult.withParentsAndChildren(
+			data -> pieceFiller,
+			box,
+			this.projection,
+			Optional.empty(),
+			Optional.empty(),
+			0,
+			connectionsToParent,
+			connectionsToChildren,
+			DynamicJigsawResult.NOOP_ON_SELECTED);
 	}
 	
 	public BlockPos getJigsawPos(BoundingBox box, Direction dir, RandomSource rand)

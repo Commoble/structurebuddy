@@ -6,6 +6,7 @@ import java.util.Objects;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
 
+import net.commoble.structurebuddy.api.ExtendedProjection;
 import net.commoble.structurebuddy.api.JigsawConnectionToChild;
 import net.commoble.structurebuddy.api.content.DynamicJigsawStructurePiece;
 
@@ -18,9 +19,18 @@ import net.commoble.structurebuddy.api.content.DynamicJigsawStructurePiece;
  * @param depth iteration depth of this structure piece
  * @param placementPriority int indicating processing priority for this piece state relative to other unprocessed piece states (higher = sooner)
  * @param placementCounter int indicating when this piece was added to the queue (0, 1, 2, 3, etc). Used to break ties in the priority queue correctly for pieces with the same placement priority.
+ * @param projection Primarily affects JigsawJunctions for beardified pieces
  */
 @ApiStatus.Internal
-public record OctreePieceState(DynamicJigsawStructurePiece piece, List<JigsawConnectionToChild> shuffledConnectionsToChildren, SubtractiveOctree octree, JigsawData jigsawData, int depth, int placementPriority, int placementCounter) implements Comparable<OctreePieceState>
+public record OctreePieceState(
+	DynamicJigsawStructurePiece piece,
+	List<JigsawConnectionToChild> shuffledConnectionsToChildren,
+	SubtractiveOctree octree,
+	JigsawData jigsawData,
+	int depth,
+	int placementPriority,
+	int placementCounter,
+	ExtendedProjection projection) implements Comparable<OctreePieceState>
 {
 	@Override
 	public int compareTo(@Nullable OctreePieceState that)

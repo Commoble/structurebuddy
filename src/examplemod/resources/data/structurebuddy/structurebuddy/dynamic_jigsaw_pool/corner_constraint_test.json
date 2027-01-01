@@ -1,0 +1,61 @@
+{
+	"fallback": "structurebuddy:empty",
+	"elements": [
+		{
+			"data": {
+				"type": "structurebuddy:structure_template",
+				"projection": "terrain_matching",
+				"ground_level_delta": 1,
+				"location": "structurebuddy:test_hallway",
+				"corner_constraint": [
+					{
+						"density_function": "overworld/continents",
+						"acceptable_density": [0.15, 100],
+						"padding": 2,
+						"required_corners": 8
+					},
+					{
+						"density_function": "overworld/ridges_folded",
+						"acceptable_density": [-0.7, 100],
+						"padding": 2,
+						"required_corners": 8
+					}
+				],
+				"jigsaw_overrides": {
+					"structurebuddy:joint": {
+						"target_pool": "structurebuddy:corner_constraint_test"
+					}
+				}
+			},
+			"weight": 15
+		},
+		{
+			"data": {
+				"type": "structurebuddy:structure_template",
+				"projection": "terrain_matching",
+				"ground_level_delta": 1,
+				"location": "structurebuddy:test_start",
+				"corner_constraint": [
+					{
+						"density_function": "overworld/continents",
+						"acceptable_density": [0.15, 100],
+						"padding": 2,
+						"required_corners": 8
+					},
+					{
+						"density_function": "overworld/ridges_folded",
+						"acceptable_density": [-0.7, 100],
+						"padding": 2,
+						"required_corners": 8
+					}
+				],
+				"jigsaw_overrides": {
+					"structurebuddy:joint": {
+						"target_pool": "structurebuddy:corner_constraint_test"
+					}
+				}
+			},
+			"weight": 3
+		}
+	]
+}

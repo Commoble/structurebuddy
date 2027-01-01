@@ -134,6 +134,6 @@ public class DynamicJigsawStructure extends Structure
 		ChunkPos chunkPos = context.chunkPos();
 		int startY = this.params.startHeight.sample(context.random(),VerticalAnchor.Context.from(context.chunkGenerator(), context.heightAccessor()));
 		BlockPos startPos = new BlockPos(chunkPos.getMinBlockX(), startY, chunkPos.getMinBlockZ());
-		return OctreeJigsawPlacer.addPieces(context, this.params, startPos);
+		return OctreeJigsawPlacer.addPieces(context, this.getModifiedStructureSettings(), this.params, startPos);
 	}
 }

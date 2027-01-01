@@ -1,6 +1,7 @@
 package net.commoble.structurebuddy.examplemod;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -13,6 +14,7 @@ import net.commoble.structurebuddy.api.DynamicJigsawElement;
 import net.commoble.structurebuddy.api.DynamicJigsawFillContext;
 import net.commoble.structurebuddy.api.DynamicJigsawPool;
 import net.commoble.structurebuddy.api.DynamicJigsawResult;
+import net.commoble.structurebuddy.api.ExtendedProjection;
 import net.commoble.structurebuddy.api.JigsawConnectionToChild;
 import net.commoble.structurebuddy.api.JigsawConnectionToParent;
 import net.commoble.structurebuddy.api.PieceFiller;
@@ -133,7 +135,15 @@ public record LooperDynamicJigsawElement(
 									this.jigsawName));
 							// only need the start jigsaw, not the end
 							// because we seal off the child connection by placing our box there
-							return DynamicJigsawResult.withParents(data -> pieceFiller, requiredBounds, jigsaws);
+							return DynamicJigsawResult.withParents(
+								data -> pieceFiller,
+								requiredBounds,
+								ExtendedProjection.RIGID_RESET_GROUND_LEVEL,
+								Optional.empty(),
+								Optional.empty(),
+								0,
+								jigsaws,
+								DynamicJigsawResult.NOOP_ON_SELECTED);
 						}
 					}
 				}
@@ -155,7 +165,16 @@ public record LooperDynamicJigsawElement(
 				JointType.ALIGNED,
 				this.targetPool,
 				this.targetJigsawName);
-		return DynamicJigsawResult.withParentsAndChildren(data -> pieceFiller, boundingBox, List.of(connectionToParent), List.of(connectionToChild));
+		return DynamicJigsawResult.withParentsAndChildren(
+			data -> pieceFiller,
+			boundingBox,
+			ExtendedProjection.RIGID_RESET_GROUND_LEVEL,
+			Optional.empty(),
+			Optional.empty(),
+			0,
+			List.of(connectionToParent),
+			List.of(connectionToChild),
+			DynamicJigsawResult.NOOP_ON_SELECTED);
 	}
 
 	public static record LooperPieceFiller(BlockPos startPos, Direction startDir, Direction endDir, int length, int width, Block block) implements PieceFiller
