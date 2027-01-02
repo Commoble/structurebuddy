@@ -398,7 +398,8 @@ public record OctreeJigsawPlacer(HolderGetter<DynamicJigsawPool> jigsawPools, in
 								this.pieces.add(childPiece);
 								if (nextDepth <= this.maxDepth)
 								{
-									BlockPos offsetFromInitialChildToFinalChild = childJigsawPos.subtract(initialLocalChildPos);
+									BlockPos finalChildReferenceFrame = BoxBuddy.minCorner(childBounds);
+									BlockPos offsetFromInitialChildToFinalChild = finalChildReferenceFrame.subtract(minChildCorner);
 									List<JigsawConnectionToChild> absoluteChildJigsaws = childResults.offsetShuffledConnectionsToChildren(offsetFromInitialChildToFinalChild);
 									this.placingQueue.add(new OctreePieceState(
 										childPiece,

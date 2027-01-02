@@ -1,3 +1,6 @@
+# 26.5.1.7
+* Fix issue with terrain-matching pieces' children having wrong jigsaw positions
+
 # 26.4.1.6
 * Added support for terrain matching and corner constraints in dynamic jigsaw structures and improved beardifying support
 * Added fields to `structurebuddy:structure_template` dynamic jigsaw elements:

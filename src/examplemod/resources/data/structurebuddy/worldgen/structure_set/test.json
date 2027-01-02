@@ -7,7 +7,7 @@
 	},
 	"structures": [
 		{
-			"structure": "structurebuddy:corner_constraint_test",
+			"structure": "structurebuddy:terrain_matching_test",
 			"weight": 1
 		},
 		{
